@@ -1,0 +1,19 @@
+# Raja Rani Game — Render Blueprint (free web service + Neon Postgres)
+# Deploy only with the owner's go-ahead. DATABASE_URL is entered by the
+# owner in the Render dashboard only — never in chat, GitHub or this file.
+services:
+  - type: web
+    name: raja-rani-game-codeqor
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # Neon Postgres connection string — set in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
