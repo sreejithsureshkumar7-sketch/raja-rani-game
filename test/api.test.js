@@ -141,7 +141,7 @@ test('full 4-player online match: secrecy, guess, rejoin, continue, final, play 
     let s = await state(srv.base, host);
     assert.equal(s.phase, 'court');
     const revealed = s.players.filter((p) => p.role).map((p) => p.role).sort();
-    assert.deepEqual(revealed, []); // nobody reveals in Court, final result reveals all
+    assert.deepEqual(revealed, ['Police']); // only Police shown; Raja/Rani/Thief secret until result
 
     const byRole = await roleMap(srv.base, clients);
     // Non-Police cannot guess; Police cannot guess themselves

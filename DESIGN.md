@@ -28,7 +28,7 @@ in the owner's media folder.
 4. **Secret Card** — hidden chit, tap to reveal own role + points + duty,
    Ready flow with pending list, host Continue anyway, auto-hide on
    app/tab switch.
-5. **The Court** — no revealed rows — all roles secret until the result, "Who is the Thief?",
+5. **The Court** — Police row revealed, everyone else names only until the result, "Who is the Thief?",
    suspect radio list for the Police, waiting state for everyone else,
    guesses-left counter.
 6. **Result / Final** — caught-or-escaped headline, ranked scoreboard

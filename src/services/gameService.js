@@ -12,7 +12,7 @@ const {
 } = require('../utils/validate');
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000; // rooms auto-delete after 24h idle
-const REVEALED_IN_COURT = []; // nobody reveals in Court — Raja/Police/Rani/Thief all stay secret until the result
+const REVEALED_IN_COURT = ['Police']; // only the Police is shown to everyone; Raja/Rani/Thief stay secret (names only) until the result
 
 function createGameService({ store, now = Date.now, rng = null } = {}) {
   const locks = new Map(); // serialize mutations per room (single process)

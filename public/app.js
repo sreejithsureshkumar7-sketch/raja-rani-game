@@ -349,12 +349,20 @@
     }
 
     if (s.phase === 'court') {
-      const suspects = s.players.filter((p) => p.id !== me.id);
+      const police = s.players.find((p) => p.role === 'Police');
+      const suspects = s.players.filter((p) => !p.role);
       const iAmPolice = me.role === 'Police';
       const guessesLeft = s.guessesAllowed - s.guessesMade;
       return `${head}
         <h2 class="center">Who is the Thief?</h2>
-        <p class="lead center">Nobody is revealed yet — Raja, Rani, Police and Thief all stay secret. Everyone is revealed only in the final result.</p>
+        <div class="card sage" style="margin-top:0">
+          <div class="player-row" style="margin:6px 0">${avatar(police.name, s.players.indexOf(police))}
+            <span class="grow"><span class="player-name">Police</span>
+            <span class="player-sub" style="display:block">${esc(police.name)}${police.id === me.id ? ' (You)' : ''}</span></span>
+            <span class="badge">${Logic.ROLE_POINTS.Police} pts</span>
+          </div>
+        </div>
+        <p class="lead center">Everyone else is names only — Raja, Rani and Thief stay secret until the final result.</p>
         ${iAmPolice
           ? `<p class="lead center">Police, choose carefully — ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left.
                Wrong guess? The Thief steals the points.</p>
@@ -498,8 +506,15 @@
       const guessesLeft = Logic.guessesAllowed(pass.players.length) - pass.guesses.length;
       return `${head}
         <h2 class="center">Who is the Thief?</h2>
-        <p class="lead center">Nobody is revealed yet — Raja, Rani, Police and Thief all stay secret until the final result. Pass the phone to the Police.</p>
-        <p class="lead center">Police, choose carefully —
+        <div class="card sage" style="margin-top:0">
+          <div class="player-row" style="margin:6px 0">${avatar(police.name, pass.players.indexOf(police))}
+            <span class="grow"><span class="player-name">Police</span>
+            <span class="player-sub" style="display:block">${esc(police.name)}</span></span>
+            <span class="badge">${Logic.ROLE_POINTS.Police} pts</span>
+          </div>
+        </div>
+        <p class="lead center">Everyone else is names only — Raja, Rani and Thief stay secret until the final result.</p>
+        <p class="lead center"><strong>${esc(police.name)}</strong> (Police), choose carefully —
           ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left. Wrong guess? The Thief steals the points.</p>
         ${suspects.map((p) => `
           <button type="button" class="player-row ${selectedSuspect === p.id ? 'selected' : ''}"
@@ -556,8 +571,8 @@
       body: 'Play Online: one host creates a room and shares the 6-character code. Friends join from their own mobiles. Pass & Play: use one phone and pass it around.' },
     { icon: 'lock', bg: '#FFC53D', fg: '#0F4C4C', title: '2. See your secret card',
       body: 'Every player secretly sees only their own chit — Raja, Rani, Police, Thief and more. Keep it hidden and tap Ready.' },
-    { icon: 'crown', bg: '#FF6B4A', fg: '#fff', title: '3. Nobody reveals',
-      body: 'Raja, Rani, Police and Thief all stay secret. Only the Police secretly guesses who the Thief is. Everyone is revealed only in the final result.' },
+    { icon: 'crown', bg: '#FF6B4A', fg: '#fff', title: '3. Police is revealed',
+      body: 'Only the Police is shown to everyone. Raja, Rani and Thief stay secret — names only. Police guesses who the Thief is, and everyone is revealed in the final result.' },
     { icon: 'mask', bg: '#0F4C4C', fg: '#fff', title: '4. Police guesses the Thief',
       body: 'The Police guesses who the Thief is: 1 guess with 4–7 players, 2 guesses with 8–10 players. Watch faces, listen to bluffs!' },
     { icon: 'trophy', bg: '#FFC53D', fg: '#0F4C4C', title: '5. Points and winner',
