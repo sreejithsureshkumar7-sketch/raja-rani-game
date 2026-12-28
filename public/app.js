@@ -349,21 +349,12 @@
     }
 
     if (s.phase === 'court') {
-      const revealed = s.players.filter((p) => p.role);
-      const suspects = s.players.filter((p) => !p.role);
+      const suspects = s.players.filter((p) => p.id !== me.id);
       const iAmPolice = me.role === 'Police';
       const guessesLeft = s.guessesAllowed - s.guessesMade;
       return `${head}
-        <h2 class="center">The Court</h2>
-        <div class="card sage" style="margin-top:0">
-          ${revealed.map((p) => `
-            <div class="player-row" style="margin:6px 0">${avatar(p.name, s.players.indexOf(p))}
-              <span class="grow"><span class="player-name">${esc(p.role)}</span>
-              <span class="player-sub" style="display:block">${esc(p.name)}${p.id === me.id ? ' (You)' : ''}</span></span>
-              <span class="badge">${Logic.ROLE_POINTS[p.role]} pts</span>
-            </div>`).join('')}
-        </div>
         <h2 class="center">Who is the Thief?</h2>
+        <p class="lead center">Nobody is revealed yet — Raja, Rani, Police and Thief all stay secret. Everyone is revealed only in the final result.</p>
         ${iAmPolice
           ? `<p class="lead center">Police, choose carefully — ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left.
                Wrong guess? The Thief steals the points.</p>
@@ -502,22 +493,13 @@
     }
 
     if (pass.phase === 'court') {
-      const revealed = pass.players.filter((p) => ['Raja', 'Police'].includes(p.role));
-      const suspects = pass.players.filter((p) => !['Raja', 'Police'].includes(p.role));
       const police = pass.players.find((p) => p.role === 'Police');
+      const suspects = pass.players.filter((p) => p.id !== police.id);
       const guessesLeft = Logic.guessesAllowed(pass.players.length) - pass.guesses.length;
       return `${head}
-        <h2 class="center">The Court</h2>
-        <div class="card sage" style="margin-top:0">
-          ${revealed.map((p) => `
-            <div class="player-row" style="margin:6px 0">${avatar(p.name, pass.players.indexOf(p))}
-              <span class="grow"><span class="player-name">${esc(p.role)}</span>
-              <span class="player-sub" style="display:block">${esc(p.name)}</span></span>
-              <span class="badge">${Logic.ROLE_POINTS[p.role]} pts</span>
-            </div>`).join('')}
-        </div>
         <h2 class="center">Who is the Thief?</h2>
-        <p class="lead center"><strong>${esc(police.name)}</strong> (Police), choose carefully —
+        <p class="lead center">Nobody is revealed yet — Raja, Rani, Police and Thief all stay secret until the final result. Pass the phone to the Police.</p>
+        <p class="lead center">Police, choose carefully —
           ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left. Wrong guess? The Thief steals the points.</p>
         ${suspects.map((p) => `
           <button type="button" class="player-row ${selectedSuspect === p.id ? 'selected' : ''}"
@@ -574,8 +556,8 @@
       body: 'Play Online: one host creates a room and shares the 6-character code. Friends join from their own mobiles. Pass & Play: use one phone and pass it around.' },
     { icon: 'lock', bg: '#FFC53D', fg: '#0F4C4C', title: '2. See your secret card',
       body: 'Every player secretly sees only their own chit — Raja, Rani, Police, Thief and more. Keep it hidden and tap Ready.' },
-    { icon: 'crown', bg: '#FF6B4A', fg: '#fff', title: '3. The Court reveals',
-      body: 'Only Raja and Police reveal themselves. Rani, Thief and everyone else stay hidden — Police must guess.' },
+    { icon: 'crown', bg: '#FF6B4A', fg: '#fff', title: '3. Nobody reveals',
+      body: 'Raja, Rani, Police and Thief all stay secret. Only the Police secretly guesses who the Thief is. Everyone is revealed only in the final result.' },
     { icon: 'mask', bg: '#0F4C4C', fg: '#fff', title: '4. Police guesses the Thief',
       body: 'The Police guesses who the Thief is: 1 guess with 4–7 players, 2 guesses with 8–10 players. Watch faces, listen to bluffs!' },
     { icon: 'trophy', bg: '#FFC53D', fg: '#0F4C4C', title: '5. Points and winner',

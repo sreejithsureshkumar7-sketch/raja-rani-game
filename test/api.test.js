@@ -141,13 +141,13 @@ test('full 4-player online match: secrecy, guess, rejoin, continue, final, play 
     let s = await state(srv.base, host);
     assert.equal(s.phase, 'court');
     const revealed = s.players.filter((p) => p.role).map((p) => p.role).sort();
-    assert.deepEqual(revealed, ['Police', 'Raja']); // Rani + Thief stay hidden, guessing stays real
+    assert.deepEqual(revealed, []); // nobody reveals in Court, final result reveals all
 
     const byRole = await roleMap(srv.base, clients);
-    // Non-Police cannot guess; Police cannot guess a revealed player
+    // Non-Police cannot guess; Police cannot guess themselves
     r = await act(srv.base, byRole.Raja, 'guess', { targetId: byRole.Thief.playerId });
     assert.equal(r.status, 403);
-    r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Raja.playerId });
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Police.playerId });
     assert.equal(r.status, 400);
     // Correct guess: Police 600, Thief 0, Raja 1000, Rani 800
     r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Thief.playerId });
@@ -252,7 +252,7 @@ test('full 10-player online match: full room, remove, 2 guesses, 300/300, steal,
     let byRole = await roleMap(srv.base, clients);
     let s = await state(srv.base, host);
     const suspects = s.players.filter((p) => !p.role);
-    const wrongSuspect = suspects.find((p) => p.id !== byRole.Thief.playerId);
+    const wrongSuspect = suspects.find((p) => p.id !== byRole.Thief.playerId && p.id !== byRole.Police.playerId);
     r = await act(srv.base, byRole.Police, 'guess', { targetId: wrongSuspect.id });
     assert.equal(r.status, 200);
     assert.equal(r.data.state.phase, 'court'); // one guess left
@@ -270,7 +270,7 @@ test('full 10-player online match: full room, remove, 2 guesses, 300/300, steal,
     await readyAll(srv.base, clients);
     byRole = await roleMap(srv.base, clients);
     s = await state(srv.base, host);
-    const wrongs = s.players.filter((p) => !p.role && p.id !== byRole.Thief.playerId);
+    const wrongs = s.players.filter((p) => !p.role && p.id !== byRole.Thief.playerId && p.id !== byRole.Police.playerId);
     await act(srv.base, byRole.Police, 'guess', { targetId: wrongs[0].id });
     r = await act(srv.base, byRole.Police, 'guess', { targetId: wrongs[1].id });
     s = r.data.state;

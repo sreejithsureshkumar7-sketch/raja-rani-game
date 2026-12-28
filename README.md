@@ -19,7 +19,7 @@ A secret chit party game for **4 to 10 players**, in English only.
 
 Roles by player count: Raja 1000, Rani 800, Police 600, Thief 0
 (5+ adds Sipai 400, 6+ adds Senapathi 500, 7–10 add Praja 300 each).
-Only Raja and Police reveal in the Court (Rani stays hidden too); the Police guesses the Thief —
+Nobody reveals in the Court — Raja, Rani, Police and Thief stay secret until the final result; the Police secretly guesses the Thief —
 1 guess at 4–7 players, 2 guesses at 8–10. Correct on the 1st guess:
 Police 600, Thief 0. Correct on the 2nd: 300 each. All wrong: the
 Thief steals 600. Highest score after all rounds wins.

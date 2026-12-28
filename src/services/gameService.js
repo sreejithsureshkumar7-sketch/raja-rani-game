@@ -12,7 +12,7 @@ const {
 } = require('../utils/validate');
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000; // rooms auto-delete after 24h idle
-const REVEALED_IN_COURT = ['Raja', 'Police']; // Rani stays hidden with the Thief, else 4-player guessing is trivial
+const REVEALED_IN_COURT = []; // nobody reveals in Court — Raja/Police/Rani/Thief all stay secret until the result
 
 function createGameService({ store, now = Date.now, rng = null } = {}) {
   const locks = new Map(); // serialize mutations per room (single process)
@@ -206,7 +206,7 @@ function createGameService({ store, now = Date.now, rng = null } = {}) {
           if (room.phase !== 'court') throw new HttpError(409, 'bad_phase', 'Guessing is not open now.');
           if (me.role !== 'Police') throw new HttpError(403, 'police_only', 'Only the Police can guess.');
           const target = room.players.find((p) => p.id === payload.targetId);
-          if (!target || REVEALED_IN_COURT.includes(target.role)) {
+          if (!target || target.id === me.id || REVEALED_IN_COURT.includes(target.role)) {
             throw new HttpError(400, 'bad_guess', 'Choose one of the hidden players.');
           }
           if (room.guesses.includes(target.id)) {
