@@ -1,7 +1,7 @@
 'use strict';
 /* App-shell cache for Add to Home Screen. API calls are never cached —
    game state always comes fresh from the server. */
-const CACHE = 'raja-rani-shell-v1';
+const CACHE = 'raja-rani-shell-v2';
 const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/game-logic.js',
   '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-store' })
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE).then((c) => c.put(event.request, copy));

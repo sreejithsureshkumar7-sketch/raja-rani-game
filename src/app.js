@@ -59,8 +59,10 @@ function createApp(options = {}) {
       }
       res.writeHead(200, {
         'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-        'Cache-Control': relative === 'index.html' || relative === 'sw.js'
-          ? 'no-cache' : 'public, max-age=3600',
+        // App code must never sit in a phone's HTTP cache across a
+        // deploy (old JS + new server roles = broken screens).
+        'Cache-Control': /\.(html|js|css|webmanifest)$/.test(relative) || relative === 'sw.js'
+          ? 'no-cache' : 'public, max-age=86400',
       });
       res.end(req.method === 'HEAD' ? undefined : data);
     });
