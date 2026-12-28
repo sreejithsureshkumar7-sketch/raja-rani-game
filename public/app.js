@@ -50,8 +50,8 @@
     scroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7z"/><path d="M7 4a2 2 0 0 0-2 2v1h4M10 9h6M10 13h6"/></svg>',
   };
   const ROLE_ICON = {
-    Raja: 'crown', Rani: 'crown', Mantri: 'shield', Senapathi: 'shield',
-    Sipai: 'shield', Praja: 'users', Kallan: 'mask',
+    Raja: 'crown', Rani: 'crown', Police: 'shield', Senapathi: 'shield',
+    Sipai: 'shield', Praja: 'users', Thief: 'mask',
   };
   const AVATAR_COLORS = [
     ['#0F4C4C', '#fff'], ['#B23A22', '#fff'], ['#FFC53D', '#1D2A2A'],
@@ -115,6 +115,13 @@
   let chitRevealedRound = 0;                  // online: which round I revealed
   let selectedSuspect = null;
   let pass = load('rr_pass', null);            // saved pass-and-play match
+  // Matches saved before the Police/Thief rename keep playing.
+  if (pass && Array.isArray(pass.players)) {
+    pass.players.forEach((pl) => {
+      if (pl.role === 'Mantri') pl.role = 'Police';
+      if (pl.role === 'Kallan') pl.role = 'Thief';
+    });
+  }
   let tutorialStep = 0;
   let formError = '';
 
@@ -344,7 +351,7 @@
     if (s.phase === 'court') {
       const revealed = s.players.filter((p) => p.role);
       const suspects = s.players.filter((p) => !p.role);
-      const iAmMantri = me.role === 'Mantri';
+      const iAmPolice = me.role === 'Police';
       const guessesLeft = s.guessesAllowed - s.guessesMade;
       return `${head}
         <h2 class="center">The Court</h2>
@@ -356,32 +363,32 @@
               <span class="badge">${Logic.ROLE_POINTS[p.role]} pts</span>
             </div>`).join('')}
         </div>
-        <h2 class="center">Who is the Kallan?</h2>
-        ${iAmMantri
-          ? `<p class="lead center">Mantri, choose carefully — ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left.
-               Wrong guess? The Kallan steals the points.</p>
+        <h2 class="center">Who is the Thief?</h2>
+        ${iAmPolice
+          ? `<p class="lead center">Police, choose carefully — ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left.
+               Wrong guess? The Thief steals the points.</p>
              ${suspects.map((p) => `
                <button type="button" class="player-row ${selectedSuspect === p.id ? 'selected' : ''}"
                  data-action="select-suspect" data-id="${p.id}" ${s.guessedIds.includes(p.id) ? 'disabled style="opacity:.45"' : ''}>
                  ${avatar(p.name, s.players.indexOf(p))}
                  <span class="grow"><span class="player-name">${esc(p.name)}</span>
-                 ${s.guessedIds.includes(p.id) ? '<span class="player-sub" style="display:block">Already guessed — not the Kallan</span>' : ''}</span>
+                 ${s.guessedIds.includes(p.id) ? '<span class="player-sub" style="display:block">Already guessed — not the Thief</span>' : ''}</span>
                  <span class="radio-dot"></span>
                </button>`).join('')}
              <div style="height:10px"></div>
              <button class="btn btn-primary" data-action="confirm-guess" ${selectedSuspect ? '' : 'disabled'}>Confirm Guess</button>`
-          : `<div class="card center"><p class="waiting-dots">Waiting for the Mantri to guess…</p>
+          : `<div class="card center"><p class="waiting-dots">Waiting for the Police to guess…</p>
              <p class="muted">Your card: <strong>${esc(me.role)}</strong> · ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left</p></div>`}`;
     }
 
     if (s.phase === 'result') {
       const caught = s.guessOutcome && s.guessOutcome.caughtOnGuess;
-      const kallan = s.players.find((p) => p.role === 'Kallan');
+      const thief = s.players.find((p) => p.role === 'Thief');
       return `${head}
-        <h2 class="center">${caught ? 'Kallan Caught!' : 'Kallan Escaped!'}</h2>
+        <h2 class="center">${caught ? 'Thief Caught!' : 'Thief Escaped!'}</h2>
         <p class="lead center">${caught
-          ? `The Mantri found <strong>${esc(kallan.name)}</strong> on guess ${caught}.`
-          : `<strong>${esc(kallan.name)}</strong> was the Kallan and stole 600 points!`}</p>
+          ? `The Police found <strong>${esc(thief.name)}</strong> on guess ${caught}.`
+          : `<strong>${esc(thief.name)}</strong> was the Thief and stole 600 points!`}</p>
         <h3>Scoreboard</h3>
         ${scoreboardRows(s.players, true)}
         <div class="stack" style="margin-top:16px">
@@ -495,9 +502,9 @@
     }
 
     if (pass.phase === 'court') {
-      const revealed = pass.players.filter((p) => ['Raja', 'Mantri'].includes(p.role));
-      const suspects = pass.players.filter((p) => !['Raja', 'Mantri'].includes(p.role));
-      const mantri = pass.players.find((p) => p.role === 'Mantri');
+      const revealed = pass.players.filter((p) => ['Raja', 'Police'].includes(p.role));
+      const suspects = pass.players.filter((p) => !['Raja', 'Police'].includes(p.role));
+      const police = pass.players.find((p) => p.role === 'Police');
       const guessesLeft = Logic.guessesAllowed(pass.players.length) - pass.guesses.length;
       return `${head}
         <h2 class="center">The Court</h2>
@@ -509,15 +516,15 @@
               <span class="badge">${Logic.ROLE_POINTS[p.role]} pts</span>
             </div>`).join('')}
         </div>
-        <h2 class="center">Who is the Kallan?</h2>
-        <p class="lead center"><strong>${esc(mantri.name)}</strong> (Mantri), choose carefully —
-          ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left. Wrong guess? The Kallan steals the points.</p>
+        <h2 class="center">Who is the Thief?</h2>
+        <p class="lead center"><strong>${esc(police.name)}</strong> (Police), choose carefully —
+          ${guessesLeft} guess${guessesLeft === 1 ? '' : 'es'} left. Wrong guess? The Thief steals the points.</p>
         ${suspects.map((p) => `
           <button type="button" class="player-row ${selectedSuspect === p.id ? 'selected' : ''}"
             data-action="select-suspect" data-id="${p.id}" ${pass.guesses.includes(p.id) ? 'disabled style="opacity:.45"' : ''}>
             ${avatar(p.name, pass.players.indexOf(p))}
             <span class="grow"><span class="player-name">${esc(p.name)}</span>
-            ${pass.guesses.includes(p.id) ? '<span class="player-sub" style="display:block">Already guessed — not the Kallan</span>' : ''}</span>
+            ${pass.guesses.includes(p.id) ? '<span class="player-sub" style="display:block">Already guessed — not the Thief</span>' : ''}</span>
             <span class="radio-dot"></span>
           </button>`).join('')}
         <div style="height:10px"></div>
@@ -526,12 +533,12 @@
 
     if (pass.phase === 'result') {
       const caught = pass.outcome && pass.outcome.caughtOnGuess;
-      const kallan = pass.players.find((p) => p.role === 'Kallan');
+      const thief = pass.players.find((p) => p.role === 'Thief');
       return `${head}
-        <h2 class="center">${caught ? 'Kallan Caught!' : 'Kallan Escaped!'}</h2>
+        <h2 class="center">${caught ? 'Thief Caught!' : 'Thief Escaped!'}</h2>
         <p class="lead center">${caught
-          ? `The Mantri found <strong>${esc(kallan.name)}</strong> on guess ${caught}.`
-          : `<strong>${esc(kallan.name)}</strong> was the Kallan and stole 600 points!`}</p>
+          ? `The Police found <strong>${esc(thief.name)}</strong> on guess ${caught}.`
+          : `<strong>${esc(thief.name)}</strong> was the Thief and stole 600 points!`}</p>
         <h3>Scoreboard</h3>
         ${scoreboardRows(pass.players, true)}
         <div class="stack" style="margin-top:16px">
@@ -566,13 +573,13 @@
     { icon: 'users', bg: '#0F4C4C', fg: '#fff', title: '1. Gather 4 to 10 players',
       body: 'Play Online: one host creates a room and shares the 6-character code. Friends join from their own mobiles. Pass & Play: use one phone and pass it around.' },
     { icon: 'lock', bg: '#FFC53D', fg: '#0F4C4C', title: '2. See your secret card',
-      body: 'Every player secretly sees only their own chit — Raja, Rani, Mantri, Kallan and more. Keep it hidden and tap Ready.' },
+      body: 'Every player secretly sees only their own chit — Raja, Rani, Police, Thief and more. Keep it hidden and tap Ready.' },
     { icon: 'crown', bg: '#FF6B4A', fg: '#fff', title: '3. The Court reveals',
-      body: 'Only Raja and Mantri reveal themselves. Rani, Kallan and everyone else stay hidden — Mantri must guess.' },
-    { icon: 'mask', bg: '#0F4C4C', fg: '#fff', title: '4. Mantri guesses the Kallan',
-      body: 'The Mantri guesses who the Kallan is: 1 guess with 4–7 players, 2 guesses with 8–10 players. Watch faces, listen to bluffs!' },
+      body: 'Only Raja and Police reveal themselves. Rani, Thief and everyone else stay hidden — Police must guess.' },
+    { icon: 'mask', bg: '#0F4C4C', fg: '#fff', title: '4. Police guesses the Thief',
+      body: 'The Police guesses who the Thief is: 1 guess with 4–7 players, 2 guesses with 8–10 players. Watch faces, listen to bluffs!' },
     { icon: 'trophy', bg: '#FFC53D', fg: '#0F4C4C', title: '5. Points and winner',
-      body: 'Correct guess: Mantri keeps 600 points. Wrong guess: the Kallan steals them. Highest score after all rounds wins.' },
+      body: 'Correct guess: Police keeps 600 points. Wrong guess: the Thief steals them. Highest score after all rounds wins.' },
   ];
   function tutorialScreen() {
     const step = TUTORIAL[tutorialStep];
@@ -582,14 +589,14 @@
       <table class="points">
         <tr><td>Raja (King)</td><td>1000</td></tr>
         <tr><td>Rani (Queen)</td><td>800</td></tr>
-        <tr><td>Mantri (Minister)</td><td>600 if the guess is right</td></tr>
+        <tr><td>Police</td><td>600 if the guess is right</td></tr>
         <tr><td>Senapathi (6+ players)</td><td>500</td></tr>
         <tr><td>Sipai (5+ players)</td><td>400</td></tr>
         <tr><td>Praja (7–10 players)</td><td>300</td></tr>
-        <tr><td>Kallan (Thief)</td><td>0, or steals 600</td></tr>
+        <tr><td>Thief</td><td>0, or steals 600</td></tr>
       </table>
-      <p class="muted small">Caught on the 2nd guess: Mantri and Kallan get 300 each.<br>
-      Tips: keep your chit secret, watch everyone’s reactions, and bluff if you are the Kallan.</p></div>`;
+      <p class="muted small">Caught on the 2nd guess: Police and Thief get 300 each.<br>
+      Tips: keep your chit secret, watch everyone’s reactions, and bluff if you are the Thief.</p></div>`;
     return `
       <h1 class="center">How to Play</h1>
       <div class="card center">
@@ -804,7 +811,7 @@
         const target = pass.players.find((p) => p.id === selectedSuspect);
         pass.guesses.push(target.id);
         selectedSuspect = null;
-        if (target.role === 'Kallan') passFinishRound(pass.guesses.length);
+        if (target.role === 'Thief') passFinishRound(pass.guesses.length);
         else if (pass.guesses.length >= Logic.guessesAllowed(pass.players.length)) passFinishRound(null);
         else { savePass(); beep(330); toast('Wrong guess! One more chance.'); render(); }
         break;

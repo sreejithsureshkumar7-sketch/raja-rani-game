@@ -132,7 +132,7 @@ test('full 4-player online match: secrecy, guess, rejoin, continue, final, play 
       assertSecrecy(s, s.me.role);
       rolesSeen.add(s.me.role);
     }
-    assert.deepEqual([...rolesSeen].sort(), ['Kallan', 'Mantri', 'Raja', 'Rani']);
+    assert.deepEqual([...rolesSeen].sort(), ['Police', 'Raja', 'Rani', 'Thief']);
 
     // Ready flow: court only after everyone is ready
     for (const c of clients.slice(0, 3)) await act(srv.base, c, 'ready');
@@ -141,24 +141,24 @@ test('full 4-player online match: secrecy, guess, rejoin, continue, final, play 
     let s = await state(srv.base, host);
     assert.equal(s.phase, 'court');
     const revealed = s.players.filter((p) => p.role).map((p) => p.role).sort();
-    assert.deepEqual(revealed, ['Mantri', 'Raja']); // Rani + Kallan stay hidden, guessing stays real
+    assert.deepEqual(revealed, ['Police', 'Raja']); // Rani + Thief stay hidden, guessing stays real
 
     const byRole = await roleMap(srv.base, clients);
-    // Non-Mantri cannot guess; Mantri cannot guess a revealed player
-    r = await act(srv.base, byRole.Raja, 'guess', { targetId: byRole.Kallan.playerId });
+    // Non-Police cannot guess; Police cannot guess a revealed player
+    r = await act(srv.base, byRole.Raja, 'guess', { targetId: byRole.Thief.playerId });
     assert.equal(r.status, 403);
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: byRole.Raja.playerId });
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Raja.playerId });
     assert.equal(r.status, 400);
-    // Correct guess: Mantri 600, Kallan 0, Raja 1000, Rani 800
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: byRole.Kallan.playerId });
+    // Correct guess: Police 600, Thief 0, Raja 1000, Rani 800
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Thief.playerId });
     assert.equal(r.status, 200);
     s = r.data.state;
     assert.equal(s.phase, 'result');
     const scoreOf = (role) => s.players.find((p) => p.role === role).score;
-    assert.deepEqual([scoreOf('Raja'), scoreOf('Rani'), scoreOf('Mantri'), scoreOf('Kallan')],
+    assert.deepEqual([scoreOf('Raja'), scoreOf('Rani'), scoreOf('Police'), scoreOf('Thief')],
       [1000, 800, 600, 0]);
     // Guess is locked after the round
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: byRole.Kallan.playerId });
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Thief.playerId });
     assert.equal(r.status, 409);
 
     // Rejoin: name alone cannot take over; name + token resumes role/score
@@ -181,13 +181,13 @@ test('full 4-player online match: secrecy, guess, rejoin, continue, final, play 
     r = await act(srv.base, host, 'continue');
     assert.equal(r.data.state.phase, 'court');
 
-    // Finish rounds 2-5 by guessing the Kallan each time
+    // Finish rounds 2-5 by guessing the Thief each time
     for (let round = 2; round <= 5; round++) {
       const roles = await roleMap(srv.base, clients);
       if ((await state(srv.base, host)).phase === 'chit') {
         await readyAll(srv.base, clients);
       }
-      r = await act(srv.base, roles.Mantri, 'guess', { targetId: roles.Kallan.playerId });
+      r = await act(srv.base, roles.Police, 'guess', { targetId: roles.Thief.playerId });
       assert.equal(r.data.state.phase, 'result', `round ${round}`);
       r = await act(srv.base, host, 'next');
       assert.equal(r.status, 200);
@@ -244,7 +244,7 @@ test('full 10-player online match: full room, remove, 2 guesses, 300/300, steal,
       counts[s.me.role] = (counts[s.me.role] || 0) + 1;
     }
     assert.deepEqual(counts, {
-      Raja: 1, Rani: 1, Mantri: 1, Kallan: 1, Sipai: 1, Senapathi: 1, Praja: 4,
+      Raja: 1, Rani: 1, Police: 1, Thief: 1, Sipai: 1, Senapathi: 1, Praja: 4,
     });
 
     // Round 1: wrong guess, same guess locked, then correct = 300/300
@@ -252,39 +252,39 @@ test('full 10-player online match: full room, remove, 2 guesses, 300/300, steal,
     let byRole = await roleMap(srv.base, clients);
     let s = await state(srv.base, host);
     const suspects = s.players.filter((p) => !p.role);
-    const wrongSuspect = suspects.find((p) => p.id !== byRole.Kallan.playerId);
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: wrongSuspect.id });
+    const wrongSuspect = suspects.find((p) => p.id !== byRole.Thief.playerId);
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: wrongSuspect.id });
     assert.equal(r.status, 200);
     assert.equal(r.data.state.phase, 'court'); // one guess left
     assert.equal(r.data.state.guessesMade, 1);
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: wrongSuspect.id });
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: wrongSuspect.id });
     assert.equal(r.status, 409); // cannot guess the same player twice
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: byRole.Kallan.playerId });
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Thief.playerId });
     s = r.data.state;
     assert.equal(s.phase, 'result');
-    assert.equal(s.players.find((p) => p.role === 'Mantri').roundPoints, 300);
-    assert.equal(s.players.find((p) => p.role === 'Kallan').roundPoints, 300);
+    assert.equal(s.players.find((p) => p.role === 'Police').roundPoints, 300);
+    assert.equal(s.players.find((p) => p.role === 'Thief').roundPoints, 300);
 
-    // Round 2: two wrong guesses = Kallan steals 600, Mantri 0
+    // Round 2: two wrong guesses = Thief steals 600, Police 0
     await act(srv.base, host, 'next');
     await readyAll(srv.base, clients);
     byRole = await roleMap(srv.base, clients);
     s = await state(srv.base, host);
-    const wrongs = s.players.filter((p) => !p.role && p.id !== byRole.Kallan.playerId);
-    await act(srv.base, byRole.Mantri, 'guess', { targetId: wrongs[0].id });
-    r = await act(srv.base, byRole.Mantri, 'guess', { targetId: wrongs[1].id });
+    const wrongs = s.players.filter((p) => !p.role && p.id !== byRole.Thief.playerId);
+    await act(srv.base, byRole.Police, 'guess', { targetId: wrongs[0].id });
+    r = await act(srv.base, byRole.Police, 'guess', { targetId: wrongs[1].id });
     s = r.data.state;
     assert.equal(s.phase, 'result');
     assert.equal(s.guessOutcome.caughtOnGuess, null);
-    assert.equal(s.players.find((p) => p.role === 'Kallan').roundPoints, 600);
-    assert.equal(s.players.find((p) => p.role === 'Mantri').roundPoints, 0);
+    assert.equal(s.players.find((p) => p.role === 'Thief').roundPoints, 600);
+    assert.equal(s.players.find((p) => p.role === 'Police').roundPoints, 0);
 
     // Rounds 3-5: guess correctly, reach final + winner + play again
     for (let round = 3; round <= 5; round++) {
       await act(srv.base, host, 'next');
       await readyAll(srv.base, clients);
       byRole = await roleMap(srv.base, clients);
-      r = await act(srv.base, byRole.Mantri, 'guess', { targetId: byRole.Kallan.playerId });
+      r = await act(srv.base, byRole.Police, 'guess', { targetId: byRole.Thief.playerId });
       assert.equal(r.data.state.phase, 'result', `round ${round}`);
     }
     r = await act(srv.base, host, 'next');

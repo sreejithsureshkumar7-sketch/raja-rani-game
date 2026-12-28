@@ -4,7 +4,7 @@ A secret chit party game for **4 to 10 players**, in English only.
 
 - **Play Online** — the host creates a room and shares a 6-character code.
   Friends join from their own mobiles; every player sees their secret card
-  only on their own phone, taps Ready, the Mantri guesses the Kallan, and
+  only on their own phone, taps Ready, the Police guesses the Thief, and
   the scoreboard syncs to every phone.
 - **Pass & Play** — one phone passed around the group, with secret chit
   reveal and auto-hide when the app is switched away.
@@ -17,12 +17,12 @@ A secret chit party game for **4 to 10 players**, in English only.
 
 ## Rules
 
-Roles by player count: Raja 1000, Rani 800, Mantri 600, Kallan 0
+Roles by player count: Raja 1000, Rani 800, Police 600, Thief 0
 (5+ adds Sipai 400, 6+ adds Senapathi 500, 7–10 add Praja 300 each).
-Only Raja and Mantri reveal in the Court (Rani stays hidden too); the Mantri guesses the Kallan —
+Only Raja and Police reveal in the Court (Rani stays hidden too); the Police guesses the Thief —
 1 guess at 4–7 players, 2 guesses at 8–10. Correct on the 1st guess:
-Mantri 600, Kallan 0. Correct on the 2nd: 300 each. All wrong: the
-Kallan steals 600. Highest score after all rounds wins.
+Police 600, Thief 0. Correct on the 2nd: 300 each. All wrong: the
+Thief steals 600. Highest score after all rounds wins.
 
 ## Data safety
 

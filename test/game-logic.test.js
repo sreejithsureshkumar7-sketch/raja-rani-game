@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const logic = require('../public/game-logic');
 
 test('roles by player count 4-10', () => {
-  assert.deepEqual(logic.rolesForCount(4).sort(), ['Kallan', 'Mantri', 'Raja', 'Rani']);
+  assert.deepEqual(logic.rolesForCount(4).sort(), ['Police', 'Raja', 'Rani', 'Thief']);
   assert.ok(logic.rolesForCount(5).includes('Sipai'));
   assert.ok(logic.rolesForCount(6).includes('Senapathi'));
   assert.equal(logic.rolesForCount(7).filter((r) => r === 'Praja').length, 1);
@@ -22,7 +22,7 @@ test('guess allowance: 1 guess at 4-7, 2 at 8-10', () => {
 test('scoring: caught 1st 600/0, caught 2nd 300/300, escape 0/600', () => {
   const players = [
     { id: 'a', role: 'Raja' }, { id: 'b', role: 'Rani' },
-    { id: 'c', role: 'Mantri' }, { id: 'd', role: 'Kallan' },
+    { id: 'c', role: 'Police' }, { id: 'd', role: 'Thief' },
     { id: 'e', role: 'Sipai' }, { id: 'f', role: 'Senapathi' },
     { id: 'g', role: 'Praja' },
   ];

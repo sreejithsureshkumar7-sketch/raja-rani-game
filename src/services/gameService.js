@@ -12,7 +12,7 @@ const {
 } = require('../utils/validate');
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000; // rooms auto-delete after 24h idle
-const REVEALED_IN_COURT = ['Raja', 'Mantri']; // Rani stays hidden with the Kallan, else 4-player guessing is trivial
+const REVEALED_IN_COURT = ['Raja', 'Police']; // Rani stays hidden with the Thief, else 4-player guessing is trivial
 
 function createGameService({ store, now = Date.now, rng = null } = {}) {
   const locks = new Map(); // serialize mutations per room (single process)
@@ -26,6 +26,11 @@ function createGameService({ store, now = Date.now, rng = null } = {}) {
   async function loadRoom(code) {
     const room = await store.getRoom(code);
     if (!room) throw new HttpError(404, 'room_not_found', 'Room not found. Check the code and try again.');
+    // Rooms created before the Police/Thief rename keep playing.
+    room.players.forEach((p) => {
+      if (p.role === 'Mantri') p.role = 'Police';
+      if (p.role === 'Kallan') p.role = 'Thief';
+    });
     if (now() - room.updatedAt > ROOM_TTL_MS) {
       await store.deleteRoom(code);
       throw new HttpError(404, 'room_expired', 'This room has expired. Please create a new room.');
@@ -199,7 +204,7 @@ function createGameService({ store, now = Date.now, rng = null } = {}) {
         }
         case 'guess': {
           if (room.phase !== 'court') throw new HttpError(409, 'bad_phase', 'Guessing is not open now.');
-          if (me.role !== 'Mantri') throw new HttpError(403, 'mantri_only', 'Only the Mantri can guess.');
+          if (me.role !== 'Police') throw new HttpError(403, 'police_only', 'Only the Police can guess.');
           const target = room.players.find((p) => p.id === payload.targetId);
           if (!target || REVEALED_IN_COURT.includes(target.role)) {
             throw new HttpError(400, 'bad_guess', 'Choose one of the hidden players.');
@@ -208,10 +213,10 @@ function createGameService({ store, now = Date.now, rng = null } = {}) {
             throw new HttpError(409, 'already_guessed', 'You already guessed that player.');
           }
           room.guesses.push(target.id);
-          if (target.role === 'Kallan') {
+          if (target.role === 'Thief') {
             finishRound(room, room.guesses.length); // caught on guess 1 or 2
           } else if (room.guesses.length >= logic.guessesAllowed(room.players.length)) {
-            finishRound(room, null); // Kallan escapes and steals 600
+            finishRound(room, null); // Thief escapes and steals 600
           }
           break;
         }
