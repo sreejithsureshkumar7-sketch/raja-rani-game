@@ -495,8 +495,8 @@
     }
 
     if (pass.phase === 'court') {
-      const revealed = pass.players.filter((p) => ['Raja', 'Rani', 'Mantri'].includes(p.role));
-      const suspects = pass.players.filter((p) => !['Raja', 'Rani', 'Mantri'].includes(p.role));
+      const revealed = pass.players.filter((p) => ['Raja', 'Mantri'].includes(p.role));
+      const suspects = pass.players.filter((p) => !['Raja', 'Mantri'].includes(p.role));
       const mantri = pass.players.find((p) => p.role === 'Mantri');
       const guessesLeft = Logic.guessesAllowed(pass.players.length) - pass.guesses.length;
       return `${head}
@@ -568,7 +568,7 @@
     { icon: 'lock', bg: '#FFC53D', fg: '#0F4C4C', title: '2. See your secret card',
       body: 'Every player secretly sees only their own chit — Raja, Rani, Mantri, Kallan and more. Keep it hidden and tap Ready.' },
     { icon: 'crown', bg: '#FF6B4A', fg: '#fff', title: '3. The Court reveals',
-      body: 'Raja, Rani and Mantri reveal themselves to everyone. The Kallan stays hidden among the others.' },
+      body: 'Only Raja and Mantri reveal themselves. Rani, Kallan and everyone else stay hidden — Mantri must guess.' },
     { icon: 'mask', bg: '#0F4C4C', fg: '#fff', title: '4. Mantri guesses the Kallan',
       body: 'The Mantri guesses who the Kallan is: 1 guess with 4–7 players, 2 guesses with 8–10 players. Watch faces, listen to bluffs!' },
     { icon: 'trophy', bg: '#FFC53D', fg: '#0F4C4C', title: '5. Points and winner',

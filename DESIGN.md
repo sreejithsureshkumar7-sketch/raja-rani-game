@@ -28,7 +28,7 @@ in the owner's media folder.
 4. **Secret Card** — hidden chit, tap to reveal own role + points + duty,
    Ready flow with pending list, host Continue anyway, auto-hide on
    app/tab switch.
-5. **The Court** — revealed Raja/Rani/Mantri rows, "Who is the Kallan?",
+5. **The Court** — revealed Raja/Mantri rows (Rani hidden with the suspects), "Who is the Kallan?",
    suspect radio list for the Mantri, waiting state for everyone else,
    guesses-left counter.
 6. **Result / Final** — caught-or-escaped headline, ranked scoreboard

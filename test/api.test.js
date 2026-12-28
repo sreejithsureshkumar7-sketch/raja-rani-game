@@ -141,7 +141,7 @@ test('full 4-player online match: secrecy, guess, rejoin, continue, final, play 
     let s = await state(srv.base, host);
     assert.equal(s.phase, 'court');
     const revealed = s.players.filter((p) => p.role).map((p) => p.role).sort();
-    assert.deepEqual(revealed, ['Mantri', 'Raja', 'Rani']); // Kallan stays hidden
+    assert.deepEqual(revealed, ['Mantri', 'Raja']); // Rani + Kallan stay hidden, guessing stays real
 
     const byRole = await roleMap(srv.base, clients);
     // Non-Mantri cannot guess; Mantri cannot guess a revealed player

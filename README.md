@@ -19,7 +19,7 @@ A secret chit party game for **4 to 10 players**, in English only.
 
 Roles by player count: Raja 1000, Rani 800, Mantri 600, Kallan 0
 (5+ adds Sipai 400, 6+ adds Senapathi 500, 7–10 add Praja 300 each).
-Raja, Rani and Mantri reveal in the Court; the Mantri guesses the Kallan —
+Only Raja and Mantri reveal in the Court (Rani stays hidden too); the Mantri guesses the Kallan —
 1 guess at 4–7 players, 2 guesses at 8–10. Correct on the 1st guess:
 Mantri 600, Kallan 0. Correct on the 2nd: 300 each. All wrong: the
 Kallan steals 600. Highest score after all rounds wins.

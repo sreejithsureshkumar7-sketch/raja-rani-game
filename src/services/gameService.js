@@ -12,7 +12,7 @@ const {
 } = require('../utils/validate');
 
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000; // rooms auto-delete after 24h idle
-const REVEALED_IN_COURT = ['Raja', 'Rani', 'Mantri'];
+const REVEALED_IN_COURT = ['Raja', 'Mantri']; // Rani stays hidden with the Kallan, else 4-player guessing is trivial
 
 function createGameService({ store, now = Date.now, rng = null } = {}) {
   const locks = new Map(); // serialize mutations per room (single process)
